@@ -1,33 +1,38 @@
 # symq
 
-Signed weights are centered on zero. symq maps the max absolute value onto int8, skipping -128.
+Symmetric int8 quantization. The scale is `max(|x|) / 127`, so the stored codes stay in `-127..127` and never use `-128`.
 
-Field: Quantization.
+```python
+import symq
 
-## Run
-
+scale = symq.sym_params([-127.0, 127.0])   # 1.0
+codes = symq.sym_quantize([-127.0, 0.0, 127.0], scale)  # [-127, 0, 127]
+back = symq.sym_dequantize(codes, scale)
 ```
-python symq.py
-```
 
-## Output from this machine
+`python symq.py` prints:
 
 ```
 1.0
 [-127, 0, 127]
 ```
 
-## Test
+## What it does
+
+`sym_params(xs)` returns one scale for the whole vector. An all-zero vector gets scale `1.0` so the later divide does not blow up. `sym_quantize` rounds, then clamps to `[-127, 127]`. `sym_dequantize` multiplies the codes back by the scale.
+
+Empty input and a non-positive scale raise `ValueError`.
+
+## Run the tests
 
 ```
 python -m unittest test_symq.py
 ```
 
-Those tests passed before this commit.
+The tests check the `-127..127` span and the all-zero scale.
 
 ## Limits
 
-- Standard library only.
-- No model weights and no network calls.
-- Later items in ROADMAP.md are not implemented.
+Standard library only. One scale for the whole vector, not per group. No saturating arithmetic on the codes. Those two are unchecked in `ROADMAP.md`. This file does not load model weights and does not open a socket.
 
+MIT.
