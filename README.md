@@ -36,3 +36,25 @@ The tests check the `-127..127` span and the all-zero scale.
 Standard library only. One scale for the whole vector, not per group. No saturating arithmetic on the codes. Those two are unchecked in `ROADMAP.md`. This file does not load model weights and does not open a socket.
 
 MIT.
+## Arguments
+
+```
+python symq.py -127 0 127
+```
+
+```
+1.0
+[-127, 0, 127]
+```
+
+No arguments still prints the example above.
+
+`sym_groups(xs, group)` uses one scale per slice.
+
+```
+python -c "import symq; print(symq.sym_groups([-127.0, 127.0, 0.0, 0.0], 2))"
+```
+
+```
+([1.0, 1.0], [-127, 127, 0, 0])
+```
